@@ -11,7 +11,7 @@ Get-Command -Module PowerNSX
 
 
 ```
-Import-Module </Path/To/PowerNSX.psm1> 
+Import-Module </Path/To/PowerNSX.psd1> 
 ```
 
 Using the automated installation will configure PowerShell to be able to automatically find and load PowerNSX without requiring a manual module import.
@@ -71,9 +71,6 @@ The output details a lot of information about the individual logical switch.
 To filter the properties of a Logical Switch output to a subset and view it in a table, we can use Select-Object cmdlet.
 
 ```
-
-#!shell
-
 PowerCLI C:\> Get-NsxTransportZone TZ1 | Get-NsxLogicalSwitch TSTransit | Select-Object Name, vdnscope,vdnid
 
 name                                               vdnScopeId                                        vdnId
