@@ -5,16 +5,12 @@ The recommended method of using PowerNSX is from within a PowerCLI session in co
 To explore PowerNSX commands, start with the following which lists all functions exposed by PowerNSX.  These behave for the most part like native cmdlets and are pipeline aware:
 
 ```
-#!powershell
-
 Get-Command -Module PowerNSX
 ```
 **Note**: if you manually downloaded the module, you may need to manually import the module as follows:
 
 
 ```
-#!powershell
-
 Import-Module </Path/To/PowerNSX.psm1> 
 ```
 
@@ -23,8 +19,6 @@ Using the automated installation will configure PowerShell to be able to automat
 To connect to NSX Manager in order to execute PowerNSX commands do the following:
 
 ```
-#!powershell
-
 Connect-NsxServer <nsx manager hostname or ip>
 ```
 
@@ -33,8 +27,6 @@ Connect-NsxServer <nsx manager hostname or ip>
 
 All PowerNSX functions have basic documentation explaining the function and use and most have usage examples.
 ```
-#!powershell
-
 Get-Help <PowerNSX function> 
 ```
 
@@ -47,9 +39,6 @@ To include examples in the output, use -examples, or -detailed switches when cal
 Logical Switches are bound to a Transport Zone. The following command runs the Get-NsxTransportZone for transport zone TZ1 and passes the Transport Zone object to Get-NsxLogicalSwitch which will return the logical switch named TSTransit in TZ1
 
 ```
-
-#!shell
-
 PowerCLI C:\> Get-NsxTransportZone TZ1 | Get-NsxLogicalSwitch TSTransit
 
 
@@ -98,9 +87,6 @@ Using the above method it is quite easy to create a Logical Switch in the transp
 
 
 ```
-
-#!shell
-
 PowerCLI C:\> Get-NsxTransportZone TZ1 | New-NsxLogicalSwitch -name PowerNSX
 
 
@@ -132,9 +118,6 @@ macLearningEnabled    : false
 
 Each Logical Switch is backed by a port-group on one or more Distributed Switches, and the port group is the entity that a VM is actually attached to.  To retrieve the port group(s) backing a Logical Switch, you can use the Get-NsxBackingPortGroup cmdlet.
 ```
-
-#!shell
-
 PowerCLI C:\> Get-NsxTransportZone TZ1 | get-nsxlogicalswitch PowerNSX | Get-NsxBackingPortGroup
 
 Name                           NumPorts PortBinding
@@ -146,9 +129,6 @@ vxw-dvs-64-virtualwire-227-... 0        Static
 The output is a PowerCLI VdPortGroup object. 
 
 ```
-
-#!shell
-
 PowerCLI C:\> Get-NsxTransportZone TZ1 | Get-NsxLogicalSwitch PowerNSX | Get-NsxBackingPortGroup | Format-Table -AutoSize
 
 Name                                          NumPorts PortBinding
