@@ -5,15 +5,13 @@ To install PowerNSX, either use the automated installation script, or the manual
 1) Automated Installation:
 To download and install all prerequisites and PowerNSX in one easy go, run the following in a PowerShell window.
 
-
-    try { $wc = new-object Net.WebClient; $url="https://bitbucket.org/nbradford/powernsx/raw/v1/PowerNSXInstaller.ps1";$scr = try { $wc.DownloadString($url)} catch { if ( $_.exception.innerexception -match "(407)") { $wc.proxy.credentials = Get-Credential -Message "Proxy Authentication Required"; $wc.DownloadString($url) } else { throw $_ }}; $scr | iex } catch { throw $_ }
-
+```
+try { $wc = new-object Net.WebClient; $url="https://bitbucket.org/nbradford/powernsx/raw/v1/PowerNSXInstaller.ps1";$scr = try { $wc.DownloadString($url)} catch { if ( $_.exception.innerexception -match "(407)") { $wc.proxy.credentials = Get-Credential -Message "Proxy Authentication Required"; $wc.DownloadString($url) } else { throw $_ }}; $scr | iex } catch { throw $_ }
+```
 
 * Note: If you choose not to use the one-line method above, and instead download this script and run it from the filesystem, an execution policy allowing unsigned scripts to run will be required.  This is also required for PowerCLI to function.  This is **not** required if you simply copy/paste the above line into a PowerShell window ( the installation will configure the appropriate ExecutionPolicy automatically).  To configure the correct ExecutionPolicy, run the following in a PowerShell window: 
 
 ```
-#!powershell
-
 set-executionpolicy remotesigned.
 ```
 
@@ -24,8 +22,6 @@ set-executionpolicy remotesigned.
 * An execution policy allowing unsigned modules to be loaded is required (Required for PowerCLI as well).  To configure this, run the following in a PowerShell window:
 
 ```
-#!powershell
-
 set-executionpolicy remotesigned.
 ```
 
