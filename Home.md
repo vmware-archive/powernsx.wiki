@@ -43,18 +43,18 @@ Contribution and feature requests are more than welcome, please use the followin
 
 Please refer to the following wiki pages for detailed descriptions and examples on how to use PowerNSX. 
 
-* [Installing PowerNSX](install.md)
-* [Connecting to NSX and vCenter](/connect/)
-* [Logical Switching](ls/)
-* [Logical Routing](/dlr/)
-* [Distributed Firewall](/dfw/)
-* [Security Groups, Tags, and Services](sgts/)
-* [NSX Edge](/esg/)
-* [NSX LB](/lb/)
-* [NSX Manager and Controller operations](manager/)
-* [Getting help](/help/)
+* [[Installing PowerNSX]]
+* [[Connecting to NSX and vCenter]]
+* [[Logical Switching]]
+* [[Logical Routing]]
+* [[Distributed Firewall]]
+* [[Security Groups, Tags, and Services]]
+* [[NSX Edge]]
+* [[NSX LB]]
+* [[NSX Manager and Controller operations]]
+* [[Getting help]]
 
-See [Example - 3 Tier Application](example/) for a full stack deployment
+See [[Example - 3 Tier Application]] for a full stack deployment
 
 # Who do I talk to? #
 
