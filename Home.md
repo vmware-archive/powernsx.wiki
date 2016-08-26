@@ -39,7 +39,7 @@ Contribution and feature requests are more than welcome, please use the followin
   * For code contribution (bug fixes, or feature request), please fork the PowerNSX repository, create a feature branch and make your changes, and then submit a pull request.
 
 
-# How to use Power NSX?
+# How to use PowerNSX?
 
 Please refer to the following wiki pages for detailed descriptions and examples on how to use PowerNSX. 
 
