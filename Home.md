@@ -1,5 +1,5 @@
 # PowerNSX #
-# A Powershell module for NSX for vSphere #
+## A Powershell module for NSX for vSphere 
 
 PowerNSX is a PowerShell module that abstracts the VMware NSX API to a set of easily used PowerShell functions.
 
@@ -24,13 +24,13 @@ PowerNSX functionality covers the following key areas:
 * NSX Edge Load Balancer
 * NSX Edge SSL VPN
 
-# Is PowerNSX supported?
+## Is PowerNSX supported?
 
 This module is opensource, and as such is _not supported_ by VMware, and comes with no warranties express or implied.  Please test and validate its functionality before using in a production environment.
 
 Whist every endeavour is made to test functionality it is recommended that tools and scripts created with PowerNSX be validated and tested before using in production.
 
-# Contribution guidelines #
+## Contribution guidelines 
 
 Contribution and feature requests are more than welcome, please use the following methods:
 
@@ -39,7 +39,7 @@ Contribution and feature requests are more than welcome, please use the followin
   * For code contribution (bug fixes, or feature request), please fork the PowerNSX repository, create a feature branch and make your changes, and then submit a pull request.
 
 
-# How to use PowerNSX?
+## How to use PowerNSX?
 
 Please refer to the following wiki pages for detailed descriptions and examples on how to use PowerNSX. 
 
@@ -56,11 +56,11 @@ Please refer to the following wiki pages for detailed descriptions and examples 
 
 See [[Example - 3 Tier Application]] for a full stack deployment
 
-# Who do I talk to? #
+## Who do I talk to? 
 
 PowerNSX is a community supported project with support from various individuals at VMware.  The right place to go to seek support if you have questions or problems using PowerNSX is the [issues](https://github.com/vmware/powernsx/issues) page.  This includes known issues, usability questions, feature requests, bugs or related conversation.
 
-# License #
+## License 
 
 PowerNSX is licensed under GPL v2
 
