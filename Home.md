@@ -28,7 +28,7 @@ PowerNSX functionality covers the following key areas:
 
 This module is opensource, and as such is _not supported_ by VMware, and comes with no warranties express or implied.  Please test and validate its functionality before using in a production environment.
 
-Whist every endeavor is made to test functionality it is recommended that tools and scripts created with PowerNSX be validated and tested before using in production.
+Whist every endeavour is made to test functionality it is recommended that tools and scripts created with PowerNSX be validated and tested before using in production.
 
 # Contribution guidelines #
 
