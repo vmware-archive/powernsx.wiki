@@ -1,5 +1,6 @@
 # Connecting to NSX Manager and vCenter
 
+## Connect-NsxServer
 Use the Connect-NsxServer cmdlet to connect to NSX manager.  It is not required to connect to vCenter manually.  PowerNSX will automatically prompt the user to connect to the vCenter server the NSX Manager is registered against.
 
 
