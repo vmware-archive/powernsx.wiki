@@ -57,8 +57,6 @@ At any time if you're unsure of the switches or options of a commandlet then run
 This paramter block defines global variables which a user can override with switches on execution. By default these are set for the test environment. 
 
 ```
-#!powershell
-
 param (
     #Names
     $TsTransitLsName = "TSTransit",
@@ -82,9 +80,6 @@ If there are substantial changes required for this script then it is suggested t
 Below creates a logical switch. It hass a $Global: prefix to denote that it can be used again outside of the function "Build-LogicalSwitches"
 
 ```
-
-#!powershell
-
     $Global:TsTransitLs = Get-NsxTransportZone | New-NsxLogicalSwitch $TsTransitLsName
 
 ```
@@ -102,9 +97,6 @@ Next step is to connect the four Logical Switches in each step together. The DLR
 The first step is to create the DLR. The DLR requires a single interface on during deployment.
 
 ```
-
-#!powershell
-
  $TsLdrvNic0 = New-NsxLogicalRouterInterfaceSpec -type Uplink -Name $TsTransitLsName -ConnectedTo $TsTransitLs -PrimaryAddress $LdrUplinkPrimaryAddress -SubnetPrefixLength $DefaultSubnetBits
    
  $TsLdr = New-NsxLogicalRouter -name $TsLdrName -ManagementPortGroup $TsMgmtLs -interface $TsLdrvNic0 -cluster $cluster -datastore $DataStore
@@ -118,8 +110,6 @@ $TsLdr stores the result of creating the DLR. It selects the management port-gro
 Three more interfaces need to be created. They are for Web, App, and Db networks. This method shows how appending new interfaces to an existing DLR can be done.
 
 ```
-
-#!powershell
 $TsLdr | New-NsxLogicalRouterInterface -Type Internal -name $TsWebLsName  -ConnectedTo $TsWebLs -PrimaryAddress $LdrWebPrimaryAddress -SubnetPrefixLength $DefaultSubnetBits | out-null
 
 ```
@@ -133,9 +123,6 @@ This is repeated again for the two other interfaces.
 A default route is configured from the DLR to the NSX edge. This is created so ensure any traffic northbound is sent to the NSX edge.
 
 ```
-
-#!powershell
-
 $TsLdrTransitInt = get-nsxlogicalrouter | get-nsxlogicalrouterinterface | ? { $_.name -eq $TsTransitLsName}
     Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | Set-NsxLogicalRouterRouting -DefaultGatewayVnic $TsLdrTransitInt.index -DefaultGatewayAddress $EdgeInternalPrimaryAddress -confirm:$false | out-null
 
@@ -150,9 +137,6 @@ In a similar fashion to the DLR the NSX Edge gateway is deployed.
 Defining the uplink and internal interfaces to be used when deploying the edge. Note there are two IP addreses on these interfaces. $EdgeInternalSecondaryAddress and $EdgeUplinkSecondaryAddress are the VIPs
 
 ```
-
-#!powershell
-
     $edgevnic0 = New-NsxEdgeinterfacespec -index 0 -Name "Uplink" -type Uplink -ConnectedTo $EdgeUplinkNetwork -PrimaryAddress $EdgeUplinkPrimaryAddress -SecondaryAddress $EdgeUplinkSecondaryAddress -SubnetPrefixLength $DefaultSubnetBits
 
   $Global:TSEdge1 = New-NsxEdge -name $TsEdgeName -cluster $Cluster -datastore $DataStore -Interface $edgevnic0,$edgevnic1 -Password $Password
@@ -162,9 +146,6 @@ Defining the uplink and internal interfaces to be used when deploying the edge. 
 Next step is to change the default FW policy of the edge. At the time of writing there is not an explicit cmdlet to do this, so we create the XML manually and push it back down using Set-NsxEdge
 
 ```
-
-#!powershell
-
   $TsEdge1 = get-nsxedge $TsEdge1.name
     $TsEdge1.features.firewall.defaultPolicy.action = "accept"
     $TsEdge1 | Set-NsxEdge -confirm:$false | out-null
@@ -176,16 +157,12 @@ Next step is to change the default FW policy of the edge. At the time of writing
 Destination NAT is used to allow the range that is assigned to the external network to reach the DB-VM on 10.0.3.0/24 network. This will allow the opening of MYSQL tools to this port. It can also be validated as an open-port using Nmap or ZenMap.
 
 ```
-
-#!powershell
-
 Get-NsxEdge $TsEdgeName | Get-NsxEdgeNat | Set-NsxEdgeNat -enabled -confirm:$false | out-null
     $DbNat = get-NsxEdge $TsEdgeName | Get-NsxEdgeNat | New-NsxEdgeNatRule -vNic 0 -OriginalAddress $SourceTestNetwork -TranslatedAddress $Db01Ip -action dnat -Protocol tcp -OriginalPort $SrcNatPort -TranslatedPort $TranNatPort -LoggingEnabled -Enabled -Description "Open SSH on port $SrcNatPort to $TranNatPort"
 
-
 ```
 
-The authors note that this is FAR from a good practice - purely just testing a feature. The relevent firewall rules are made later.
+The authors note that this is FAR from a good practice - purely just testing a feature. The relevant firewall rules are made later.
 
 
 
@@ -195,9 +172,6 @@ The authors note that this is FAR from a good practice - purely just testing a f
 There is an ability to use the switch -topologytype when deploying this script. This allows choice in how the Edge and DLR advertise networks to each other. Depending on requirements you can choose Static routes or OSPF. (Note: BGP coming soon). If not specified it uses Static routes.
 
 ```
-
-#!powershell
-  
     write-host -foregroundcolor Green "Configuring Edge OSPF"
     Get-NsxEdge $TsEdgeName | Get-NsxEdgerouting | set-NsxEdgeRouting -EnableOspf -RouterId $EdgeUplinkPrimaryAddress -confirm:$false | out-null
 
@@ -214,21 +188,18 @@ There is an ability to use the switch -topologytype when deploying this script. 
  The code is very similar for the DLR and much like the existing default route uses a name match and index ID to ensure the uplink is selected.
 
 ```
+  Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | Get-NsxLogicalRouterOspfArea -AreaId 51 | Remove-NsxLogicalRouterOspfArea -confirm:$false
 
-#!powershell
+  #Create new Area
+  Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | New-NsxLogicalRouterOspfArea -AreaId $TransitOspfAreaId -Type normal -confirm:$false | out-null
 
-  	Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | Get-NsxLogicalRouterOspfArea -AreaId 51 | Remove-NsxLogicalRouterOspfArea -confirm:$false
+  #Area to interface mapping
+  $TsLdrTransitInt = get-nsxlogicalrouter | get-nsxlogicalrouterinterface | ? { $_.name -eq $TsTransitLsName}
 
-    #Create new Area
-    Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | New-NsxLogicalRouterOspfArea -AreaId $TransitOspfAreaId -Type normal -confirm:$false | out-null
+  Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | New-NsxLogicalRouterOspfInterface -AreaId $TransitOspfAreaId -vNic $TsLdrTransitInt.index -confirm:$false | out-null
 
-    #Area to interface mapping
-    $TsLdrTransitInt = get-nsxlogicalrouter | get-nsxlogicalrouterinterface | ? { $_.name -eq $TsTransitLsName}
-
-    Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | New-NsxLogicalRouterOspfInterface -AreaId $TransitOspfAreaId -vNic $TsLdrTransitInt.index -confirm:$false | out-null
-
-    #Enable Redistribution into OSPF of connected routes.
-    Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | New-NsxLogicalRouterRedistributionRule -Learner ospf -FromConnected -Action permit -confirm:$false | out-null
+  #Enable Redistribution into OSPF of connected routes.
+  Get-NsxLogicalRouter $TsLdrName | Get-NsxLogicalRouterRouting | New-NsxLogicalRouterRedistributionRule -Learner ospf -FromConnected -Action permit -confirm:$false | out-null
 
 ```
 ## Load Balancing
@@ -237,11 +208,7 @@ Now the NSX Edge gateway is deployed the loadbalancer is next. This is designed 
 
 
 ```
-
-#!powershell
-
   Get-NsxEdge $TsEdgeName | Get-NsxLoadBalancer | Set-NsxLoadBalancer -Enabled | out-null
-
 ```
 
 # Server Pools
@@ -250,9 +217,6 @@ Creating the service pools is a two step process. These local function variables
 
 
 ```
-
-#!powershell
-
    $webpoolmember1 = New-NsxLoadBalancerMemberSpec -name $Web01Name -IpAddress $Web01Ip -Port $HttpPort
 
    $WebPool =  Get-NsxEdge $TsEdgeName | Get-NsxLoadBalancer | New-NsxLoadBalancerPool -name $WebPoolName -Description "Web Tier Pool" -Transparent:$false -Algorithm $LbAlgo -Memberspec $webpoolmember1,$webpoolmember2
@@ -266,9 +230,6 @@ Creating the service pools is a two step process. These local function variables
 The next step is to create the Web App profile into a function specific variable $WebAppProfile. It will be used during creation of the overall LB service.
 
 ```
-
-#!powershell
-
    $WebAppProfile = Get-NsxEdge $TsEdgeName | Get-NsxLoadBalancer | New-NsxLoadBalancerApplicationProfile -Name $WebAppProfileName  -Type $VipProtocol
 
 ```
@@ -280,9 +241,6 @@ Saved to the variable $WebAppProfile is the new Application profile. It draws on
 With all the pre-requisites done and using the selected edge each switch uses a pre-created variable to define the required settings for the LB service. The VIP is the last piece that draws upon all previously created or stored variables.
 
 ```
-
-#!powershell
-
   Get-NsxEdge $TsEdgeName | Get-NsxLoadBalancer | Add-NsxLoadBalancerVip -name $WebVipName -Description $WebVipName -ipaddress $EdgeUplinkSecondaryAddress -Protocol $VipProtocol -Port $HttpPort -ApplicationProfile $WebAppProfile -DefaultPool $WebPool -AccelerationEnabled | out-null
 
 ```
@@ -306,9 +264,6 @@ Deploying the vApp will deploy 5 virtual machines and configure their host files
 The following code will select a host from within the defined cluster assigned to $cluster and select the first result. This will assign the host with the lowest Memory usage to the variable $VMhost which the vApp deployment uses.
 
 ```
-
-#!powershell
-
   $VMHost = $cluster | Get-VMHost | Sort MemoryUsageGB | Select -first 1
 
 
@@ -329,8 +284,6 @@ PowerCLI and get-ovfconfiguration only accepts port-groups or distributed port-g
 
 
 ```
-#!powershell
-
   $WebNetwork = get-nsxtransportzone | get-nsxlogicalswitch $TsWebLsName | Get-NsxBackingPortGroup
 
 ```
@@ -347,9 +300,6 @@ Next section will focus on creating and deploying security to achieve micro-seme
 First step is to get the existing HTTP and MySQL service and assigning to variables. 
 
 ```
-
-#!powershell
-
     $httpservice = Get-NsxService HTTP
 
 ```
@@ -357,9 +307,6 @@ First step is to get the existing HTTP and MySQL service and assigning to variab
 $AppVIP_IpSet is assigned the information from creating a New-NsxIpSet that represents the App VIP. This is the destination for traffic from the Web Tier.
 
 ```
-
-#!powershell
-
   $AppVIP_IpSet = New-NsxIPSet -Name AppVIP_IpSet -IPAddresses $EdgeInternalSecondaryAddress
 
 ```
@@ -375,9 +322,6 @@ Security Groups are a container in which workloads reside. Due to current limita
 
 
 ```
-
-#!powershell
-
     $WebSg = New-NsxSecurityGroup -name $WebSgName -description $WebSgDescription -includemember (get-vm | ? {$_.name -match "Web0"})
 ```
 
@@ -386,9 +330,6 @@ Security Groups are a container in which workloads reside. Due to current limita
 Now with the Security Groups and objects assigned to variables we can make rules. Once we get the relevent Firewall section the new rule is made from all the variables we have populated.
 
 ```
-
-#!powershell
-
    $WebToAppVIP = get-nsxfirewallsection $FirewallSectionName | New-NsxFirewallRule -Name "$WebSgName to App VIP" -Source $WebSg -Destination $AppVIP_IpSet -Service $HttpService -Action $AllowTraffic -AppliedTo $WebSg,$AppSg -position bottom
 
 ```
