@@ -18,6 +18,6 @@ If PowerNSX v2 is already installed, it can be updated to the master branch usin
 ```
 Update-PowerNSX -branch master
 ```
-_Note:  The master branch is the active development branch of PowerNSX and is not guaranteed to be stable.  You have been warned.
+_Note:  The master branch is the active development branch of PowerNSX and is not guaranteed to be stable.  You have been warned._
 
 See the [Wiki](https://github.com/vmware/powernsx/wiki) for further Setup and Usage instructions.
