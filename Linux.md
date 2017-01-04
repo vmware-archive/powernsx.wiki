@@ -4,7 +4,8 @@ _Note:  PowerNSX support for PowerShell Core is still experimental.  You have be
 
 ##Prerequisites
 
-###Master (Active development branch.  Possibly unstable, but most recent updates.)
+Install the following pre-requisites manually.
+
 | Component | Minimum Version | Recommended Version | 
 |-----------|-----------------|---------------------|
 | PowerShell| PowerShell 6.0 alpha 13    | [PowerShell 6.0 alpha 14 (latest)](https://github.com/PowerShell/PowerShell/releases/tag/v6.0.0-alpha.14) | 
@@ -17,8 +18,6 @@ The following PowerShell oneliner will download and execute the PowerNSX install
 
 _Note: Internet access is required._
 
-###Master (Active development branch.  Possibly unstable, but most recent updates.)
-
 ```
 $pp = $ProgressPreference;$global:ProgressPreference = "silentlycontinue"; $Branch="master";$url="https://raw.githubusercontent.com/vmware/powernsx/$Branch/PowerNSXInstaller.ps1"; try { try { $response = Invoke-WebRequest -uri $url; $scr = $response.content } catch { if ( $_.exception.innerexception -match "(407)") { $credentials = Get-Credential -Message "Proxy Authentication Required"; $response = Invoke-WebRequest -uri $url -proxyCredential $credentials; $scr = $response.content } else { throw $_ }}; $scr | iex } catch { throw $_ };$global:ProgressPreference = $pp
 ```
@@ -29,7 +28,7 @@ _Note: The master branch is not guaranteed to be stable and PowerNSX support for
 
 It is possible to install PowerNSX manually.  
 
-Install the above pre-requisites, then download the chosen PowerNSX zip file and extract PowerNSX.psm1 and PowerNSX.psd1 to your PowerShell Modules directory within a directory named PowerNSX.  Recommended locations are:
+Install the above pre-requisites, then download the master branch PowerNSX zip file and extract PowerNSX.psm1 and PowerNSX.psd1 to your PowerShell Modules directory within a directory named PowerNSX.  Recommended locations are:
 
 | Purpose  | Path | 
 |----------|------|
