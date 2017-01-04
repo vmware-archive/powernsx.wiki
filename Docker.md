@@ -1,4 +1,4 @@
-Assuming a working docker installation, PowerNSX support cant be found in the latest PowerCLI docker image.
+Assuming a working docker installation, PowerNSX support can be found in the latest PowerCLI docker image.
 
 ```
 docker pull vmware/powerclicore
